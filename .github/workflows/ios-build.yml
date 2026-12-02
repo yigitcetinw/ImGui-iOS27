@@ -1,0 +1,43 @@
+"on": # YAML boolean ayrıştırma çakışmasını önlemek için tırnaklı yazılır
+  push: # Depoya push yapıldığında çalışır
+    branches: [ main ] # Yalnızca main dalında tetiklenir
+  workflow_dispatch: # GitHub arayüzünden manuel tetiklemeye izin verir
+
+name: iOS Build # GitHub Actions iş akışı adı
+
+jobs: # Çalıştırılacak işler
+  build: # iOS derleme işi
+    runs-on: macos-15 # macOS runner ortamı (runner kuyrukta uzun beklerse macos-latest yapabilirsin)
+
+    steps: # İş adımları
+      - name: Checkout # Kaynak kodları çeker
+        uses: actions/checkout@v4 # Resmi checkout aksiyonu
+
+      - name: Install XcodeGen # XcodeGen aracını kurar
+        run: brew install xcodegen # Homebrew ile xcodegen yükler
+
+      - name: Generate Xcode Project # project.yml'den .xcodeproj ve ImGui paketini hazırlar
+        run: xcodegen generate # Xcode projesini üretir
+
+      - name: Build App # Uygulamayı Release modunda derler
+        run: | # Çok satırlı komut bloğu
+          xcodebuild build \
+            -project ImGuiStartApp.xcodeproj \
+            -scheme ImGuiStartApp \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath ./build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO # Sertifika olmadan derleme alır
+
+      - name: Package App (.ipa) # Derlenen .app dosyasını .ipa olarak paketler
+        run: | # Çok satırlı komut bloğu
+          mkdir -p Payload # IPA standart klasörü
+          mv ./build/Build/Products/Release-iphoneos/ImGuiStartApp.app Payload/ # .app paketini Payload içine taşır
+          zip -r ImGuiStartApp.ipa Payload # Payload'ı sıkıştırıp .ipa dosyası üretir
+
+      - name: Upload Artifact # Üretilen .ipa dosyasını GitHub Actions çıktısı olarak yükler
+        uses: actions/upload-artifact@v4 # Resmi artifact aksiyonu
+        with: # Aksiyon ayarları
+          name: ImGuiStartApp-Build # Artifact adı
+          path: ImGuiStartApp.ipa # Yüklenecek .ipa dosyası
