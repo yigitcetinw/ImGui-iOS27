@@ -1,50 +1,50 @@
-name: ImGuiStartApp # Proje ve üretilecek uygulamanın adı
-options: # Genel XcodeGen seçenekleri
-  bundleIdPrefix: com.yigitcetinw # Varsayılan bundle kimliği ön eki
-  deploymentTarget: # Desteklenen minimum iOS sürümü
-    iOS: "16.0" # Metal ve modern iOS API desteği için
-  xcodeVersion: "16.0" # Hedef Xcode sürümü
-  createIntermediateGroups: true # Klasörlere göre Xcode gruplarını otomatik oluşturur
+name: ImGuiStartApp
+options:
+  bundleIdPrefix: com.yigitcetinw
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
 
-settings: # Ortak derleme ayarları
-  base: # Temel ayarlar
-    MARKETING_VERSION: "1.0" # Uygulama sürümü (boş kalıp kurulumu engellemesin diye 1.0)
-    CURRENT_PROJECT_VERSION: "1" # Derleme numarası
-    SWIFT_VERSION: "5.0" # Swift dili sürümü
-    TARGETED_DEVICE_FAMILY: "1,2" # 1: iPhone, 2: iPad desteği
-    CLANG_CXX_LANGUAGE_STANDARD: "c++17" # ImGui C++ derlemesi için standart
-    HEADER_SEARCH_PATHS: # C++ ve Objective-C++ başlık arama yolları
-      - "$(SRCROOT)/Vendor/imgui" # imgui.h ve çekirdek başlıkların bulunduğu klasör
-      - "$(SRCROOT)/Vendor/imgui/backends" # imgui_impl_metal.h başlığının bulunduğu klasör
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CLANG_CXX_LANGUAGE_STANDARD: "c++17"
+    HEADER_SEARCH_PATHS:
+      - "$(SRCROOT)"
+      - "$(SRCROOT)/backends"
 
-targets: # Derlenecek hedefler
-  ImGuiStartApp: # Ana iOS uygulama hedefi
-    type: application # Çıktı türü: iOS uygulaması
-    platform: iOS # Hedef platform
-    dependencies: # Bağlı sistem framework'leri
-      - sdk: Metal.framework # GPU çizimi için Metal
-      - sdk: MetalKit.framework # MTKView için MetalKit
-      - sdk: QuartzCore.framework # Ekran/layer zamanlaması için QuartzCore
-    sources: # Projeye eklenecek kaynak ve ImGui dosyaları
-      - path: MainApp.swift # Swift uygulama başlangıcı
-      - path: ContentView.swift # Start butonu ve geçiş ekranı
-      - path: ImGuiBridge.h # Köprü başlık dosyası
-      - path: ImGuiBridge.mm # Metal + ImGui implementasyon dosyası
-      - path: Vendor/imgui/imgui.cpp # ImGui çekirdek kodu
-      - path: Vendor/imgui/imgui_draw.cpp # Çizim listesi ve geometri üretimi
-      - path: Vendor/imgui/imgui_tables.cpp # Tablo widget'ları
-      - path: Vendor/imgui/imgui_widgets.cpp # Buton, slider, checkbox vb. widget'lar
-      - path: Vendor/imgui/imgui_demo.cpp # İsteğe bağlı resmi Demo penceresi kodu
-      - path: Vendor/imgui/backends/imgui_impl_metal.mm # ImGui Metal renderer backend'i
-    info: # Info.plist ayarları
-      path: Info.plist # Info.plist dosya yolu
-      properties: # Info.plist anahtar ve değerleri
-        CFBundleDisplayName: ImGuiStartApp # Ana ekranda görünecek uygulama adı
-        CFBundleShortVersionString: $(MARKETING_VERSION) # Sürüm bilgisi (1.0)
-        CFBundleVersion: $(CURRENT_PROJECT_VERSION) # Build numarası (1)
-        UILaunchScreen: {} # Tam ekran açılış ekranı
-        UIRequiresFullScreen: false # Yönelim/pencere davranışı
-        UISupportedInterfaceOrientations: # iPhone ekran yönelimleri
-          - UIInterfaceOrientationPortrait # Dikey mod
-          - UIInterfaceOrientationLandscapeLeft # Yatay sol mod
-          - UIInterfaceOrientationLandscapeRight # Yatay sağ mod
+targets:
+  ImGuiStartApp:
+    type: application
+    platform: iOS
+    dependencies:
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: QuartzCore.framework
+    sources:
+      - path: MainApp.swift
+      - path: ContentView.swift
+      - path: ImGuiBridge.h
+      - path: ImGuiBridge.mm
+      - path: imgui.cpp
+      - path: imgui_draw.cpp
+      - path: imgui_tables.cpp
+      - path: imgui_widgets.cpp
+      - path: imgui_demo.cpp
+      - path: backends/imgui_impl_metal.mm
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: ImGuiStartApp
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
