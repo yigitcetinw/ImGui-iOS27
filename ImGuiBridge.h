@@ -2,7 +2,7 @@
 
 #import <SwiftUI/SwiftUI.h> // UIHostingController / SwiftUI UIViewRepresentable uyumluluğu için
 #import <UIKit/UIKit.h>     // UIViewController ve dokunmatik olaylar için
-
+ 
 NS_ASSUME_NONNULL_BEGIN // Nullability uyarılarını düzenli tutar
 
 @interface ImGuiHostViewController : UIViewController // Metal + Dear ImGui'yi yöneten controller
