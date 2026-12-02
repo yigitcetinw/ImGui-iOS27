@@ -1,29 +1,26 @@
-"on": # YAML'da "on" anahtarının boolean sayılmasını önlemek için tırnaklı yazılır
-  push: # Depoya push yapıldığında çalışır
-    branches: [ main ] # Yalnızca main dalında tetiklenir
-  workflow_dispatch: # GitHub arayüzünden manuel çalıştırmaya izin verir
+"on":
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
-name: iOS Build # GitHub Actions iş akışı adı
+name: iOS Build
 
-jobs: # Çalıştırılacak işler
-  build: # iOS derleme işi
-    runs-on: macos-15 # macOS runner ortamı (runner kuyrukta beklerse macos-latest yapabilirsin)
+jobs:
+  build:
+    runs-on: macos-15
 
-    steps: # İşin sırayla çalıştıracağı adımlar
-      - name: Checkout # Depodaki kaynak kodları çeker
-        uses: actions/checkout@v4 # Resmi checkout aksiyonu
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Clone Dear ImGui # Orijinal Dear ImGui deposunu Vendor/imgui klasörüne indirir
-        run: git clone --depth 1 https://github.com/ocornut/imgui.git Vendor/imgui # Son sürümü hızlıca klonlar
+      - name: Install XcodeGen
+        run: brew install xcodegen
 
-      - name: Install XcodeGen # project.yml'den .xcodeproj üretmek için XcodeGen kurar
-        run: brew install xcodegen # Homebrew ile xcodegen yükler
+      - name: Generate Xcode Project
+        run: xcodegen generate
 
-      - name: Generate Xcode Project # ImGui dosyaları dahil ImGuiStartApp.xcodeproj oluşturur
-        run: xcodegen generate # XcodeGen komutunu çalıştırır
-
-      - name: Build App # iOS uygulamasını Release modunda derler
-        run: | # Çok satırlı kabuk komutu bloğu
+      - name: Build App
+        run: |
           xcodebuild build \
             -project ImGuiStartApp.xcodeproj \
             -scheme ImGuiStartApp \
@@ -31,16 +28,16 @@ jobs: # Çalıştırılacak işler
             -configuration Release \
             -derivedDataPath ./build \
             CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO # Sertifika olmadan derleme çıktısı alır
+            CODE_SIGNING_REQUIRED=NO
 
-      - name: Package App (.ipa) # Derlenen .app dosyasını Payload içine alıp .ipa yapar
-        run: | # Çok satırlı kabuk komutu bloğu
-          mkdir -p Payload # IPA standart klasörü
-          mv ./build/Build/Products/Release-iphoneos/ImGuiStartApp.app Payload/ # .app dosyasını Payload içine taşır
-          zip -r ImGuiStartApp.ipa Payload # Payload'ı sıkıştırıp ImGuiStartApp.ipa üretir
+      - name: Package App (.ipa)
+        run: |
+          mkdir -p Payload
+          mv ./build/Build/Products/Release-iphoneos/ImGuiStartApp.app Payload/
+          zip -r ImGuiStartApp.ipa Payload
 
-      - name: Upload Artifact # Üretilen .ipa dosyasını GitHub Actions çıktısı olarak yükler
-        uses: actions/upload-artifact@v4 # Resmi artifact yükleme aksiyonu
-        with: # Aksiyon parametreleri
-          name: ImGuiStartApp-Build # Artifact adı
-          path: ImGuiStartApp.ipa # Yüklenecek .ipa dosyası
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImGuiStartApp-Build
+          path: ImGuiStartApp.ipa
