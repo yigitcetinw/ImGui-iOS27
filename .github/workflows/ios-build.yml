@@ -7,7 +7,7 @@ name: iOS Build
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
       - name: Checkout
