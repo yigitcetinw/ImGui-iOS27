@@ -1,0 +1,47 @@
+name: ImGuiStartApp # Proje ve üretilecek uygulamanın adı
+options: # Genel XcodeGen seçenekleri
+  bundleIdPrefix: com.yigitcetinw # Varsayılan bundle kimliği ön eki
+  deploymentTarget: # Desteklenen en düşük iOS sürümü
+    iOS: "16.0" # Metal ve modern SwiftUI desteği için iOS 16+
+  xcodeVersion: "16.0" # Hedef Xcode sürümü
+  createIntermediateGroups: true # Klasörlere göre Xcode gruplarını otomatik oluşturur
+
+packages: # Dış kütüphaneler (SPM / Git paketleri)
+  ImGui: # Paket takma adı
+    url: https://github.com/ocornut/imgui.git # Orijinal Dear ImGui GitHub deposu
+    from: "1.91.0" # Kullanılacak sürüm veya üzeri (gerekirse "1.90.0" yapabilirsin)
+
+settings: # Ortak derleme ayarları
+  base: # Temel ayarlar
+    MARKETING_VERSION: "1.0" # Uygulama sürümü (boş kalıp kurulumu engellemesin diye 1.0)
+    CURRENT_PROJECT_VERSION: "1" # Build numarası
+    SWIFT_VERSION: "5.0" # Swift sürümü
+    TARGETED_DEVICE_FAMILY: "1,2" # 1: iPhone, 2: iPad desteği
+    CLANG_CXX_LANGUAGE_STANDARD: "c++17" # ImGui C++11/C++17 uyumluluğu için standart
+
+targets: # Derlenecek hedefler
+  ImGuiStartApp: # Ana iOS hedefi
+    type: application # iOS uygulaması çıktısı
+    platform: iOS # Hedef platform
+    dependencies: # Hedefin bağlı olduğu paket ve framework'ler
+      - package: ImGui # Orijinal Dear ImGui kütüphanesini bağlar
+      - sdk: Metal.framework # GPU çizimi için Metal framework
+      - sdk: MetalKit.framework # MTKView için MetalKit framework
+      - sdk: QuartzCore.framework # CAMetalLayer ve display timing desteği
+    sources: # Projeye eklenecek kaynak dosyalar
+      - path: MainApp.swift # Uygulama giriş dosyası
+      - path: ContentView.swift # Start butonu ekranı
+      - path: ImGuiBridge.h # Objective-C++ köprü başlığı
+      - path: ImGuiBridge.mm # ImGui + Metal implementasyonu
+    info: # Info.plist ayarları
+      path: Info.plist # Info.plist dosya yolu
+      properties: # Info.plist anahtarları
+        CFBundleDisplayName: ImGuiStartApp # Ana ekranda görünecek ad
+        CFBundleShortVersionString: $(MARKETING_VERSION) # Sürüm bilgisi (1.0)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION) # Build numarası (1)
+        UILaunchScreen: {} # Tam ekran açılış ekranı
+        UIRequiresFullScreen: false # Yönelim/pencere davranışı
+        UISupportedInterfaceOrientations: # iPhone yönelimleri
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
